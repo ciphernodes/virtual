@@ -94,6 +94,10 @@ ksp {
   arg("room.schemaLocation", "$projectDir/schemas")
 }
 
+tasks.matching { it.name == "mergeDebugAssets" }.configureEach {
+  dependsOn(tasks.matching { it.name == "kspDebugKotlin" })
+}
+
 // Configure the Secrets Gradle Plugin to use .env and .env.example files
 // to match the convention used in Web projects.
 secrets {
