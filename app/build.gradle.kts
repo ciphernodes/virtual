@@ -80,7 +80,10 @@ android {
     buildConfig = true
   }
   testOptions { unitTests { isIncludeAndroidResources = true } }
-  sourceSets { getByName("test").assets.srcDir("$projectDir/schemas") }
+  sourceSets {
+    getByName("debug").assets.directories.add("$projectDir/schemas")
+    getByName("androidTest").assets.directories.add("$projectDir/schemas")
+  }
   dependenciesInfo {
     includeInApk = false
     includeInBundle = true

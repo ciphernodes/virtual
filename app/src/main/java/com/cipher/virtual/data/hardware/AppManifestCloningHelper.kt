@@ -26,8 +26,8 @@ class AppManifestCloningHelper(private val context: Context) {
 
         packages.mapNotNull { packageInfo ->
             val appInfo = packageInfo.applicationInfo ?: return@mapNotNull null
-            val pkgName = packageInfo.packageName ?: return@mapNotNull null
-            if (pkgName == context.packageName) return@mapNotNull null
+            val pkgName = packageInfo.packageName
+            if (pkgName.isBlank() || pkgName == context.packageName) return@mapNotNull null
 
             val label = runCatching { appInfo.loadLabel(pm).toString() }.getOrDefault(pkgName)
             val versionName = packageInfo.versionName ?: "1.0"

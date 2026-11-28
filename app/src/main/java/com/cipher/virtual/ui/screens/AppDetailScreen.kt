@@ -117,15 +117,19 @@ fun AppDetailScreen(
     var wasLabelFocused by remember(app.id) { mutableStateOf(false) }
     var wasNotesFocused by remember(app.id) { mutableStateOf(false) }
     var isRemoving by remember(app.id) { mutableStateOf(false) }
+    var lastFlushedLabel by remember(app.id, app.instanceLabel) { mutableStateOf(app.instanceLabel) }
+    var lastFlushedNotes by remember(app.id, app.notes) { mutableStateOf(app.notes) }
     val dateFormatter = remember { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()) }
 
     fun flushDrafts(): VirtualAppEntity {
         val nextLabel = labelDraft.trim().takeIf { it.isNotBlank() } ?: app.instanceLabel
         val nextNotes = notesDraft
-        return if (!isRemoving && (nextLabel != app.instanceLabel || nextNotes != app.notes)) {
+        return if (!isRemoving && (nextLabel != lastFlushedLabel || nextNotes != lastFlushedNotes)) {
+            lastFlushedLabel = nextLabel
+            lastFlushedNotes = nextNotes
             app.copy(instanceLabel = nextLabel, notes = nextNotes).also(onUpdateApp)
         } else {
-            app
+            app.copy(instanceLabel = lastFlushedLabel, notes = lastFlushedNotes)
         }
     }
 
@@ -150,6 +154,7 @@ fun AppDetailScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .widthIn(max = 920.dp)
+                .testTag("app_detail_list")
         ) {
             item {
                 Row(

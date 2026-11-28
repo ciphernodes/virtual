@@ -13,6 +13,7 @@ import android.graphics.drawable.ShapeDrawable
 import android.graphics.drawable.shapes.RectShape
 import android.net.Uri
 import android.os.Build
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertWidthIsAtLeast
@@ -21,10 +22,10 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.unit.dp
 import androidx.room.Room
 import androidx.room.testing.MigrationTestHelper
@@ -558,13 +559,22 @@ class CipherVirtualRobolectricTests {
                 .assertIsDisplayed()
                 .assertWidthIsAtLeast(48.dp)
                 .assertHeightIsAtLeast(48.dp)
-            composeRule.onNodeWithTag("virtual_container_engine_card").assertIsDisplayed()
-            composeRule.onNodeWithTag("virtual_container_storage_card").assertIsDisplayed()
+            composeRule.onNodeWithTag("virtual_container_engine_card")
+                .performScrollTo()
+                .assertIsDisplayed()
+            composeRule.onNodeWithTag("virtual_container_storage_card")
+                .performScrollTo()
+                .assertIsDisplayed()
             composeRule.onNodeWithTag("virtual_container_simulate_io_button")
+                .performScrollTo()
+                .assertIsDisplayed()
                 .assertHeightIsAtLeast(48.dp)
             composeRule.onNodeWithTag("virtual_container_list_files_button")
+                .performScrollTo()
+                .assertIsDisplayed()
                 .assertHeightIsAtLeast(48.dp)
             composeRule.onNodeWithTag("launch_virtual_app_button")
+                .performScrollTo()
                 .assertIsDisplayed()
                 .assertHeightIsAtLeast(48.dp)
         } finally {
@@ -799,12 +809,18 @@ class CipherVirtualRobolectricTests {
         composeRule.waitForIdle()
         assertTrue(committedUpdates.isEmpty())
 
+        composeRule.onNodeWithTag("app_detail_list")
+            .performScrollToNode(hasTestTag("detail_instance_label_input"))
+        composeRule.waitForIdle()
+
         composeRule.onNodeWithTag("detail_instance_label_input").performClick()
         composeRule.onNodeWithTag("detail_instance_label_input").performTextReplacement("Work Profile")
         composeRule.waitForIdle()
         assertTrue("Expected no Room write while label field retains focus", committedUpdates.isEmpty())
 
         // Moving focus to notes triggers focus loss on the label input.
+        composeRule.onNodeWithTag("app_detail_list")
+            .performScrollToNode(hasTestTag("detail_instance_notes_input"))
         composeRule.onNodeWithTag("detail_instance_notes_input").performClick()
         composeRule.waitForIdle()
         assertEquals(1, committedUpdates.size)
@@ -815,6 +831,8 @@ class CipherVirtualRobolectricTests {
         assertEquals(1, committedUpdates.size)
 
         // Pressing IME Done on label after focusing and editing it clears focus and commits pending edits.
+        composeRule.onNodeWithTag("app_detail_list")
+            .performScrollToNode(hasTestTag("detail_instance_label_input"))
         composeRule.onNodeWithTag("detail_instance_label_input").performClick()
         composeRule.waitForIdle()
         assertEquals(2, committedUpdates.size)
@@ -856,8 +874,25 @@ class CipherVirtualRobolectricTests {
             }
         }
 
+        composeRule.onNodeWithTag("sandbox_config_list")
+            .performScrollToNode(hasTestTag("sandbox_dpi_slider"))
+        composeRule.waitForIdle()
+
         composeRule.onNodeWithTag("sandbox_dpi_slider").performTouchInput {
-            swipeRight()
+            val targetX = centerX + (right - centerX) * 0.75f
+            down(center)
+            for (step in 1..4) {
+                advanceEventTime(32L)
+                val fraction = step / 4f
+                moveTo(Offset(centerX + (targetX - centerX) * fraction, centerY))
+            }
+        }
+        composeRule.waitForIdle()
+        assertTrue("Expected no commit until slider gesture finishes", committedSpaces.isEmpty())
+
+        composeRule.onNodeWithTag("sandbox_dpi_slider").performTouchInput {
+            advanceEventTime(32L)
+            up()
         }
         composeRule.waitForIdle()
 
